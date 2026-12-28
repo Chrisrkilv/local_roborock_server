@@ -897,6 +897,11 @@ class MqttTlsProxy:
     def stop(self) -> None:
         self._running = False
         if self._server_socket:
+            # close() alone does not wake a thread blocked in accept() on Linux, so the port stays taken.
+            try:
+                self._server_socket.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
             try:
                 self._server_socket.close()
             except OSError:
