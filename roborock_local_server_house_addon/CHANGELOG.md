@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1-house4.2
+
+- Fix: after a certificate reload the MQTT port could stay taken, so vacuums could not
+  reconnect until the next reload or a restart (same fix as upstream #250).
+
 ## 1.2.1-house4
 
 - First build from the fork: upstream `main` at 206d560 (after 1.2.1, with built-in log

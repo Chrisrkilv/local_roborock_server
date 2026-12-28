@@ -7,7 +7,7 @@
 ARG BUILD_FROM
 FROM ghcr.io/python-roborock/local_roborock_server:1.2.1@sha256:0f3d0dd05f14315273df5622d43008b2665c24b2fed79277822d4c9184eab158
 
-ARG SOURCE_REF=3b12317589fe8d75d649af6ae5bd2cea7043cd7d
+ARG SOURCE_REF=9413f38a9931cbfdbd85a49960c45c7980af6dab
 
 # coturn joined upstream's Dockerfile after 1.2.1 (provided TURN mode).
 RUN apt-get update \
