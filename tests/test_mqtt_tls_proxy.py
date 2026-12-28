@@ -1103,3 +1103,36 @@ def test_onboarding_candidate_from_trusted_proxy_still_requires_region_and_nc(tm
     assert authorized is False
     assert reason == "invalid_mqtt_credentials"
     assert candidate is None
+
+
+def test_stop_frees_the_port_while_waiting_in_accept(tmp_path) -> None:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    proxy = MqttTlsProxy(
+        cert_file=tmp_path / "fullchain.pem",
+        key_file=tmp_path / "privkey.pem",
+        listen_host="127.0.0.1",
+        listen_port=port,
+        backend_host="127.0.0.1",
+        backend_port=1,
+        localkey="test-local-key",
+        logger=logging.getLogger("test.mqtt_tls_proxy"),
+        decoded_jsonl=tmp_path / "decoded.jsonl",
+        cloud_snapshot_path=tmp_path / "cloud_snapshot.json",
+        tls_enabled=False,
+    )
+    proxy.start()
+    deadline = time.monotonic() + 3.0
+    while not proxy._running and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert proxy._running
+    time.sleep(0.1)  # let the listener thread block in accept()
+
+    proxy.stop()
+
+    # A certificate reload starts the next listener on the same port straight away.
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as next_listener:
+        next_listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        next_listener.bind(("127.0.0.1", port))
+        next_listener.listen(1)
